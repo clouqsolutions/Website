@@ -1,26 +1,365 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Clouq design tokens
+   Colours, type and spacing live here so every page draws from one
+   source. Tailwind utilities are generated from the @theme block
+   (e.g. bg-ink, text-olive, font-display).
+------------------------------------------------------------------- */
+@theme {
+  /* Brand teal-green, sampled from the ClouQ brand creative. */
+  --color-ink: #0c2622;
+  --color-ink-2: #123630;
+  --color-ink-3: #1a443c;
+  /* Charcoal black for full-width dark section backgrounds. */
+  --color-charcoal: #1b1d1d;
+  --color-charcoal-2: #262929;
+  /* Light surfaces tinted toward the brand green. */
+  --color-paper: #eff5f2;
+  --color-paper-2: #e0ebe6;
+  --color-fog: #f7fbf9;
+  --color-mute: #9db4ad;
+  --color-mute-dark: #56706a;
+  /* Accents. olive = soft brand teal, olive-deep = the brand's sage-teal bar. */
+  --color-olive: #94c2b7;
+  --color-olive-deep: #609488;
+  /* leaf = the bright "Scalable" teal, leaf-deep = text-safe teal on light. */
+  --color-leaf: #82c5b3;
+  --color-leaf-deep: #2f6c5d;
+  --color-leaf-soft: #d5ebe4;
+  /* Brand card shades (deep teal gradient from the creative). */
+  --color-moss: #0f3832;
+  --color-moss-2: #2f6c5d;
+  --color-sage: #dcebe6;
+  --color-mist: #e7f1ed;
+  --color-line: rgb(247 251 249 / 0.14);
+  --color-line-dark: rgb(12 38 34 / 0.12);
+
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --breakpoint-xs: 26rem;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --section-y: clamp(6rem, 14vw, 12rem);
+  --header-h: 5rem;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
+  -webkit-text-size-adjust: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Intro loader (first view per session) */
+@keyframes cq-loader-out {
+  0%,
+  70% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+@keyframes cq-loader-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes cq-loader-word {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.cq-loader {
+  animation: cq-loader-out 1.9s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+.cq-loader-bar {
+  animation: cq-loader-bar 1.25s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.cq-loader-word {
+  animation: cq-loader-word 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.cq-seen .cq-loader {
+  display: none;
+}
+
+/* Editor / terminal caret */
+@keyframes cq-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.cq-caret {
+  animation: cq-caret 1s steps(1) infinite;
+}
+
+/* Route transition curtain */
+@keyframes cq-curtain {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+@keyframes cq-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.cq-curtain {
+  animation: cq-curtain 0.75s cubic-bezier(0.76, 0, 0.24, 1) 0.05s forwards;
+}
+.cq-enter {
+  animation: cq-enter 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cq-curtain {
+    display: none;
+  }
+  .cq-enter {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cq-loader {
+    display: none;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-olive);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-olive);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Custom classes live in the components layer so Tailwind utilities can
+   override them (e.g. `t-label text-[0.6rem]`). */
+@layer components {
+/* ---------- Layout ---------- */
+.wrap {
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section-y {
+  padding-block: var(--section-y);
+}
+
+/* ---------- Type scale ----------
+   Display sizes are fluid; line-height and tracking tighten as size grows. */
+.t-mega {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(3.1rem, 10.5vw, 10.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+.t-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.6rem, 7.2vw, 7rem);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+}
+.t-h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.25rem, 5.2vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.t-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.75rem, 3.4vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.t-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 2vw, 1.85rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.t-lead {
+  font-size: clamp(1.1rem, 1.5vw, 1.4rem);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.t-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.balance {
+  text-wrap: balance;
+}
+.pretty {
+  text-wrap: pretty;
+}
+
+}
+
+/* ---------- Marquee ---------- */
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ---------- Hero diagram pulses ---------- */
+@keyframes pulse-travel {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.pulse {
+  stroke-dasharray: 3 97;
+  animation: pulse-travel var(--pulse-duration, 4s) linear infinite;
+  animation-delay: var(--pulse-delay, 0s);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.blink {
+  animation: blink 2.4s ease-in-out infinite;
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+.scroll-cue {
+  animation: scroll-cue 2.2s var(--ease-out-expo) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .pulse,
+  .blink,
+  .scroll-cue {
+    animation: none !important;
+  }
+  .pulse {
+    opacity: 0;
+  }
+}
+
+/* ---------- Product mockups ----------
+   Mockups scale with their container: 1em = 1.25% of container width. */
+.mock {
+  container-type: inline-size;
+}
+.mock-inner {
+  font-size: 1.25cqw;
+  font-family: var(--font-sans);
+}
+
+@layer components {
+/* ---------- Form ---------- */
+.field {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-line-dark);
+  padding: 0.9rem 0;
+  font-size: 1.05rem;
+  color: var(--color-ink);
+  border-radius: 0;
+  transition: border-color 0.3s;
+}
+.field::placeholder {
+  color: #8d9188;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-ink);
+}
+.field[aria-invalid="true"] {
+  border-color: #a1452f;
+}
+select.field {
+  appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath stroke='%23171B19' stroke-width='1.5' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.25rem center;
+  padding-right: 1.75rem;
+}
 }
