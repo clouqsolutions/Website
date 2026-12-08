@@ -8,7 +8,8 @@ import { WhyGrid } from "@/components/sections/WhyGrid";
 import { BeforeAfter } from "@/components/home/BeforeAfter";
 import { StatsTunnel } from "@/components/sections/StatsTunnel";
 import { ContactBento } from "@/components/sections/ContactBento";
-import { Founders } from "@/components/sections/Founders";
+import { Testimonials } from "@/components/sections/Testimonials";
+import { testimonials } from "@/data/testimonials";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -40,8 +41,8 @@ export default function HomePage() {
       <WhyGrid index="04" />
       <BeforeAfter index="05" />
       <StatsTunnel index="06" />
-      <Founders index="07" />
-      <ContactBento index="08" />
+      <Testimonials index="07" />
+      <ContactBento index={testimonials.length ? "08" : "07"} />
     </>
   );
 }
