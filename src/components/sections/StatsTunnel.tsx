@@ -15,7 +15,7 @@ export function StatsTunnel({ index = "07" }: { index?: string }) {
   const n = hero.stats.length;
 
   return (
-    <section ref={ref} aria-labelledby="stats-title" className="relative bg-charcoal text-fog lg:h-[320vh]">
+    <section ref={ref} aria-labelledby="stats-title" className="relative bg-charcoal text-fog lg:h-[480vh]">
       <div className="hidden h-[100svh] overflow-hidden lg:sticky lg:top-0 lg:block">
         <div className="wrap pt-24">
           <SectionLabel index={index}>ClouQ in numbers</SectionLabel>
@@ -51,16 +51,21 @@ export function StatsTunnel({ index = "07" }: { index?: string }) {
 }
 
 function Stat({ progress, i, n, value, label }: { progress: MotionValue<number>; i: number; n: number; value: string; label: string }) {
-  const start = i / n;
-  const mid = start + 0.5 / n;
-  const end = (i + 1) / n;
-  const scale = useTransform(progress, [start, mid, end], [0.35, 1, 2.4]);
-  const opacity = useTransform(progress, [start, start + 0.12 / n, mid, end - 0.1 / n], [0, 1, 1, 0]);
-  const blur = useTransform(progress, [start, mid, end], ["blur(8px)", "blur(0px)", "blur(10px)"]);
+  // Each number gets a slice of the scroll: it arrives, then holds perfectly
+  // sharp and still for most of its slice, then leaves. Blur only appears
+  // during the short arrive/leave phases.
+  const span = 1 / n;
+  const start = i * span;
+  const end = start + span;
+  const inEnd = start + span * 0.22; // fully arrived
+  const outStart = end - span * 0.2; // starts leaving
+  const scale = useTransform(progress, [start, inEnd, outStart, end], [0.7, 1, 1, 1.35]);
+  const opacity = useTransform(progress, [start, inEnd, outStart, end], [0, 1, 1, 0]);
+  const blur = useTransform(progress, [start, inEnd, outStart, end], ["blur(6px)", "blur(0px)", "blur(0px)", "blur(6px)"]);
   return (
     <motion.div style={{ scale, opacity, filter: blur }} className="absolute text-center">
       <p className="font-display text-[clamp(7rem,20vw,18rem)] font-semibold leading-none tracking-[-0.07em] text-leaf">{value}</p>
-      <p className="t-label mt-4 text-mute">{label}</p>
+      <p className="t-label mt-6 text-sm text-fog/80">{label}</p>
     </motion.div>
   );
 }
