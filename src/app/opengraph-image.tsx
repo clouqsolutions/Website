@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "ClouQ Solutions — Software Engineering Studio";
@@ -5,7 +7,9 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 /** Default social share image, generated at build time. */
-export default function OpengraphImage() {
+export default async function OpengraphImage() {
+  const logo = await readFile(join(process.cwd(), "public/brand/clouq-logo.png"));
+  const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
   return new ImageResponse(
     (
       <div
@@ -32,7 +36,11 @@ export default function OpengraphImage() {
           </span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28, color: "#A5AAA1" }}>
-          <span style={{ color: "#F4F3EC", fontWeight: 700 }}>ClouQ Solutions</span>
+          <span style={{ display: "flex", alignItems: "center", gap: 18, color: "#F4F3EC", fontWeight: 700 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logoSrc} width={64} height={64} alt="" />
+            ClouQ Solutions
+          </span>
           <span>clouqs.in</span>
         </div>
       </div>
